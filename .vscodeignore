@@ -1,0 +1,15 @@
+.vscode/**
+.vscode-test/**
+eng/**
+src/**
+test/**
+dist-test/**
+out/**
+tsconfig.json
+esbuild.mjs
+pnpm-lock.yaml
+**/*.map
+**/*.ts
+node_modules/**
+!node_modules/@vaelworks/**
+!node_modules/@vaelworks/ts-vaeljs-plugin/**

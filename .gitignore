@@ -1,0 +1,8 @@
+node_modules/
+!node_modules/@vaelworks/
+node_modules/@vaelworks/**
+dist/
+dist-test/
+out/
+*.vsix
+.DS_Store

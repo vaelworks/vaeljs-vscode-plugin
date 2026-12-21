@@ -1,0 +1,391 @@
+{
+  "name": "vaeljs",
+  "displayName": "VaelJS",
+  "description": "Official VaelJS extension for Visual Studio Code: Deno-style path enablement, LSP, TypeScript IntelliSense (including vael:*, node:*, import maps, and GitHub/HTTPS modules), tasks, tests (vael:test & node:test), and an extensible Runtime Profile API for VaelJS-based tools.",
+  "version": "0.0.0-alpha.0",
+  "publisher": "vaelworks",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vaelworks/vaeljs-vscode-plugin.git"
+  },
+  "homepage": "https://github.com/vaelworks/vaeljs-vscode-plugin#readme",
+  "bugs": {
+    "url": "https://github.com/vaelworks/vaeljs-vscode-plugin/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Testing",
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "vaeljs",
+    "vjs",
+    "vts",
+    "vjs-lite",
+    "typescript",
+    "javascript",
+    "lsp",
+    "tasks",
+    "testing",
+    "runtime"
+  ],
+  "activationEvents": [
+    "workspaceContains:**/{vael,vaeljs}.{jsonc,json}",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onCommand:vaeljs.initializeWorkspace",
+    "onCommand:vaeljs.restartLsp"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Manifest schema validation and syntax association work in untrusted workspaces. Starting the VaelJS language server, running tasks, running tests, and executing vjs types require workspace trust.",
+      "restrictedConfigurations": [
+        "vaeljs.vjsPath",
+        "vaeljs.vjsLitePath",
+        "vaeljs.executablePath",
+        "vaeljs.profiles",
+        "vaeljs.remoteCacheDir"
+      ]
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "typescript",
+        "extensions": [
+          ".vts"
+        ]
+      },
+      {
+        "id": "javascript",
+        "extensions": [
+          ".vjs"
+        ]
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "vael.json",
+          "vael.jsonc",
+          "vaeljs.json",
+          "vaeljs.jsonc"
+        ],
+        "url": "./schemas/vael-manifest-v1.schema.json"
+      }
+    ],
+    "typescriptServerPlugins": [
+      {
+        "name": "@vaelworks/ts-vaeljs-plugin",
+        "enableForWorkspaceTypeScriptVersions": true
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "vaeljs",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "VaelJS task name from vael.jsonc / vael.json / vaeljs.jsonc"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional arguments forwarded to the task"
+          },
+          "config": {
+            "type": "string",
+            "description": "Optional explicit manifest path (--config)"
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Optional working directory relative to the workspace folder"
+          }
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "vaeljs.initializeWorkspace",
+        "title": "VaelJS: Initialize Workspace Configuration"
+      },
+      {
+        "command": "vaeljs.enablePath",
+        "title": "VaelJS: Enable for Current Directory"
+      },
+      {
+        "command": "vaeljs.disablePath",
+        "title": "VaelJS: Disable for Current Directory"
+      },
+      {
+        "command": "vaeljs.restartLsp",
+        "title": "VaelJS: Restart Language Server"
+      },
+      {
+        "command": "vaeljs.refreshTypes",
+        "title": "VaelJS: Refresh Type Declarations (vjs types)"
+      },
+      {
+        "command": "vaeljs.cacheDependencies",
+        "title": "VaelJS: Cache Dependencies (vjs install)"
+      },
+      {
+        "command": "vaeljs.status",
+        "title": "VaelJS: Language Server Status"
+      },
+      {
+        "command": "vaeljs.runTask",
+        "title": "VaelJS: Run Task"
+      },
+      {
+        "command": "vaeljs.showProfiles",
+        "title": "VaelJS: Show Active Runtime Profiles"
+      },
+      {
+        "command": "vaeljs.runTestAtLine",
+        "title": "VaelJS: Run Test"
+      }
+    ],
+    "configuration": {
+      "title": "VaelJS",
+      "properties": {
+        "vaeljs.enable": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null,
+          "scope": "resource",
+          "markdownDescription": "Controls whether VaelJS is enabled for the workspace. When `null` (default), VaelJS auto-enables for workspace folders containing `vael.jsonc`, `vael.json`, `vaeljs.jsonc`, or `vaeljs.json`. Set `true` to always enable or `false` to disable unless matched by `vaeljs.enablePaths`."
+        },
+        "vaeljs.enablePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "Workspace-relative paths (directories or files) where VaelJS is enabled even when `vaeljs.enable` is `false` or no root manifest is present (similar to `deno.enablePaths`)."
+        },
+        "vaeljs.disablePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "Workspace-relative paths where VaelJS is disabled, overriding `vaeljs.enable`, manifest auto-detection, and `vaeljs.enablePaths` (similar to `deno.disablePaths`)."
+        },
+        "vaeljs.vjsPath": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Explicit path to the `vjs` (V8 runtime) executable. Overrides `vaeljs.executablePath` and `PATH` for `v8` profiles."
+        },
+        "vaeljs.vjsLitePath": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Explicit path to the `vjs-lite` (QuickJS runtime) executable. Overrides `vaeljs.executablePath` and `PATH` for `lite` profiles."
+        },
+        "vaeljs.executablePath": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Fallback path to the `vjs` or `vjs-lite` executable when `vaeljs.vjsPath` / `vaeljs.vjsLitePath` is not set. When empty, searches `PATH`, `~/.local/bin`, and `~/.vaeljs/bin`."
+        },
+        "vaeljs.profile": {
+          "type": "string",
+          "default": "v8",
+          "scope": "resource",
+          "markdownDescription": "Default runtime profile (`v8`, `lite`, or a custom profile ID registered via `vaeljs.profiles` or a sibling extension)."
+        },
+        "vaeljs.config": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Optional explicit path to a `vael.jsonc` / `vael.json` / `vaeljs.jsonc` manifest."
+        },
+        "vaeljs.nodeCompat": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable built-in `node:*` compatibility modules in the LSP and TypeScript IntelliSense."
+        },
+        "vaeljs.lsp.enable": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Start the VaelJS language server (`vjs lsp --stdio`) for enabled workspace folders."
+        },
+        "vaeljs.tsPlugin.enable": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable the bundled TypeScript Server Plugin in VaelJS-enabled paths for `vael:*`, `node:*`, `vael.jsonc` import maps, `.vts`/`.vjs`, and cached GitHub/HTTPS module IntelliSense."
+        },
+        "vaeljs.remoteCacheDir": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Optional override for VaelJS's remote package cache directory (defaults to `$XDG_CACHE_HOME/vaeljs/packages` or `~/.cache/vaeljs/packages`)."
+        },
+        "vaeljs.testing.enable": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable the VaelJS Test Controller for discovering and running `vael:test` and `node:test` suites."
+        },
+        "vaeljs.testing.runner": {
+          "type": "string",
+          "enum": [
+            "vjs",
+            "auto",
+            "node"
+          ],
+          "default": "vjs",
+          "scope": "resource",
+          "markdownDescription": "Test runner strategy: `vjs` runs both `vael:test` and `node:test` files via `vjs test` (default); `auto` runs `node:test`-only files via `node --test` and all others via `vjs test`; `node` forces `node --test`."
+        },
+        "vaeljs.testing.allowRemote": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "markdownDescription": "Pass `--allow-remote` when running tests through `vjs test`."
+        },
+        "vaeljs.testing.args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "Additional CLI arguments passed to `vjs test` (e.g. `[\"--node-globals\", \"--offline\"]`)."
+        },
+        "vaeljs.codeLens.test": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Show inline `Run Test` CodeLens actions above `test(...)`, `Vael.test(...)`, `describe(...)`, and `it(...)` calls in VaelJS-enabled test files."
+        },
+        "vaeljs.profiles": {
+          "type": "array",
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "Custom VaelJS runtime profiles for embedders or tools that expose a subset of `vael:*` modules or add custom host modules.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique profile identifier (e.g. `vaelhearth`, `custom-sandbox`)."
+              },
+              "label": {
+                "type": "string",
+                "description": "Human-readable display name."
+              },
+              "extends": {
+                "type": "string",
+                "enum": [
+                  "v8",
+                  "lite",
+                  "none"
+                ],
+                "default": "v8",
+                "description": "Base VaelJS declaration profile."
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Workspace-relative path prefixes where this profile activates."
+              },
+              "triggerFiles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Manifest or marker filenames that activate this profile."
+              },
+              "allowModules": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Optional allowlist of built-in module specifiers or prefixes (e.g. `vael:os/*`, `vael:fs`)."
+              },
+              "denyModules": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Optional denylist of built-in module specifiers or prefixes."
+              },
+              "nodeCompat": {
+                "type": "boolean",
+                "description": "Override whether `node:*` compatibility modules are allowed in this profile."
+              },
+              "extraDtsFiles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Paths (workspace-relative or absolute) to extra `.d.ts` files declaring custom host modules."
+              },
+              "executablePath": {
+                "type": "string",
+                "description": "Optional executable override for this profile."
+              },
+              "lspCommand": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Optional custom LSP command + arguments for this profile."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.25.0",
+    "ovsx": "^0.10.0",
+    "typescript": "^5.8.0"
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "dev:vscode": "pnpm run build && node eng/run-vscode.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && node --test test/*.test.mjs",
+    "package": "vsce package --no-dependencies",
+    "publish:marketplace": "vsce publish --no-dependencies",
+    "publish:openvsx": "ovsx publish"
+  }
+}

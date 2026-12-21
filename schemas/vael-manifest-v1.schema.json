@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vaeljs.com/schemas/vael-manifest-v1.schema.json",
+  "title": "VaelJS Manifest",
+  "description": "Project manifest for VaelJS (vael.jsonc, vael.json, vaeljs.jsonc, vaeljs.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "JSON Schema URI."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^@[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$",
+      "description": "Scoped package name, e.g. `@scope/pkg`."
+    },
+    "version": {
+      "type": "string",
+      "description": "Exact SemVer version."
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable package description."
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Author names or contact strings."
+    },
+    "exports": {
+      "description": "Public module entrypoints.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "include": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Files or glob patterns to include."
+    },
+    "exclude": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Files or glob patterns to exclude."
+    },
+    "imports": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Import map entries (local paths, `jsr:`, `npm:`, `gh:`, `github:`, `node:`, `vael:`, or `https:` specifiers)."
+    },
+    "compat": {
+      "type": "object",
+      "description": "Runtime compatibility settings.",
+      "properties": {
+        "node": {
+          "type": "boolean"
+        },
+        "nodeGlobals": {
+          "type": "boolean"
+        }
+      }
+    },
+    "workspaces": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Workspace member directory globs."
+    },
+    "db": {
+      "type": "object",
+      "description": "Non-secret database and migration metadata."
+    },
+    "tasks": {
+      "type": "object",
+      "description": "Named project tasks runnable via `vjs tasks <name>`.",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string",
+            "description": "Shell command string."
+          },
+          {
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "description": "Command to execute."
+              },
+              "description": {
+                "type": "string",
+                "description": "Human-readable task description."
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working directory relative to the manifest directory."
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Other task names that must run before this task."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "description": "Strict runtime permission allow/deny rules.",
+      "properties": {
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deny": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
