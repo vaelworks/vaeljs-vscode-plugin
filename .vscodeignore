@@ -1,3 +1,6 @@
+AGENTS.md
+pnpm-workspace.yaml
+.gitignore
 .vscode/**
 .vscode-test/**
 .github/**

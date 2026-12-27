@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -33,6 +35,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+
+      - name: Verify tag matches package.json version
+        if: github.event_name == 'push'
+        run: |
+          expected="v$(node -p 'require("./package.json").version')"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Git tag '$GITHUB_REF_NAME' does not match package.json version '$expected'"
+            exit 1
+          fi
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -48,8 +59,8 @@ jobs:
 
       - name: Package VSIX
         run: |
-          pnpm run package
-          echo "VSIX=$(ls *.vsix | head -n1)" >> "$GITHUB_ENV"
+          pnpm exec vsce package --no-dependencies --out vaeljs.vsix
+          echo "VSIX=vaeljs.vsix" >> "$GITHUB_ENV"
 
       - name: Upload VSIX artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -62,10 +73,10 @@ jobs:
         if: github.event_name == 'push' || inputs.dry_run != true
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: pnpm exec vsce publish --packagePath "$VSIX" --pat "$VSCE_PAT"
+        run: pnpm exec vsce publish --packagePath "$VSIX"
 
       - name: Publish to Open VSX
         if: github.event_name == 'push' || inputs.dry_run != true
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: pnpm exec ovsx -p "$OVSX_PAT" publish "$VSIX"
+        run: pnpm exec ovsx publish "$VSIX"
