@@ -76,8 +76,11 @@ jobs:
         if: github.event_name == 'push' || inputs.dry_run != true
         run: pnpm exec vsce publish --oidc --packagePath "$VSIX"
 
+      # Temporarily disabled: publish to VS Code Marketplace first and claim
+      # the Open VSX namespace before re-enabling. To re-enable, restore:
+      #   if: github.event_name == 'push' || inputs.dry_run != true
       - name: Publish to Open VSX
-        if: github.event_name == 'push' || inputs.dry_run != true
+        if: false
         uses: HaaLeo/publish-vscode-extension@f72f8a435f000ee1119a21d8344a492cb3f116e7 # v2.2.0
         with:
           trustedPublishing: true
