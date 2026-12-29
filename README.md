@@ -49,3 +49,29 @@ pnpm build
 pnpm test
 pnpm package
 ```
+
+## Publishing (OIDC Trusted Publishing)
+
+Both marketplaces are published to with GitHub Actions OIDC Trusted
+Publishing only — no personal access token secrets are stored in this
+repository. The publish job requests `id-token: write` and every action
+is pinned to an exact commit SHA.
+
+Configure these trusted-publisher entries once, in each portal:
+
+- **VS Code Marketplace** (<https://marketplace.visualstudio.com/manage/publishers/vaelworks> → your extension → *Trusted Publishing*):
+  - Organization: `vaelworks`
+  - Repository: `vaeljs-vscode-plugin`
+  - Workflow: `publish.yml`
+- **Open VSX** (<https://open-vsx.org> → namespace `vaelworks` → *Settings → Trusted Publishing*):
+  - Organization: `vaelworks`
+  - Repository: `vaeljs-vscode-plugin`
+  - Workflow: `publish.yml`
+
+Publishing is triggered by pushing a `v*` tag that matches `version`
+in `package.json`, or manually via *workflow_dispatch* (`dry_run`
+defaults to `true` and only builds/packages the VSIX). The VS Code
+Marketplace step runs `pnpm exec vsce publish --oidc --packagePath vaeljs.vsix`
+(`@vscode/vsce` v4+); the Open VSX step uses the SHA-pinned
+`HaaLeo/publish-vscode-extension` action with `trustedPublishing: true`
+and `extensionFile: vaeljs.vsix`.

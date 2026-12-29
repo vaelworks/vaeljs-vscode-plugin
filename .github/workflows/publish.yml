@@ -8,7 +8,7 @@ on:
     inputs:
       dry_run:
         type: boolean
-        default: false
+        default: true
         description: "Build and package VSIX without publishing to marketplaces"
 
 permissions:
@@ -19,6 +19,9 @@ jobs:
     name: Build, package, and publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,12 +74,11 @@ jobs:
 
       - name: Publish to VS Code Marketplace
         if: github.event_name == 'push' || inputs.dry_run != true
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: pnpm exec vsce publish --packagePath "$VSIX"
+        run: pnpm exec vsce publish --oidc --packagePath "$VSIX"
 
       - name: Publish to Open VSX
         if: github.event_name == 'push' || inputs.dry_run != true
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: pnpm exec ovsx publish "$VSIX"
+        uses: HaaLeo/publish-vscode-extension@f72f8a435f000ee1119a21d8344a492cb3f116e7 # v2.2.0
+        with:
+          trustedPublishing: true
+          extensionFile: vaeljs.vsix
